@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFF7F5FB"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="✦ INTELECTUS"
+            android:textColor="#FF3B2A6B"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="Respostas prontas no seu WhatsApp. Você só toca em enviar."
+            android:textColor="#FF5B5270"
+            android:textSize="15sp" />
+
+        <!-- 1. Ativação -->
+        <TextView
+            style="@style/Section"
+            android:text="1. Ativar o INTELECTUS" />
+
+        <TextView
+            android:id="@+id/statusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnAccessibility"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Abrir Acessibilidade" />
+
+        <TextView
+            style="@style/Hint"
+            android:text="Se a opção do INTELECTUS aparecer cinza (bloqueada), toque no botão abaixo, depois no menu ⋮ do canto e em &quot;Permitir configurações restritas&quot;. Em seguida volte e ative a Acessibilidade." />
+
+        <Button
+            android:id="@+id/btnRestricted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Liberar configurações restritas" />
+
+        <Button
+            android:id="@+id/btnBattery"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tirar da economia de bateria" />
+
+        <TextView
+            style="@style/Hint"
+            android:text="Na lista que abrir, procure INTELECTUS e marque &quot;Não otimizar&quot; ou &quot;Sem restrições&quot;. Assim o celular não desliga o app sozinho." />
+
+        <!-- 2. Chave -->
+        <TextView
+            style="@style/Section"
+            android:text="2. Chave gratuita da IA (Google Gemini)" />
+
+        <Button
+            android:id="@+id/btnGetKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Criar minha chave grátis" />
+
+        <EditText
+            android:id="@+id/apiKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Cole aqui a chave (começa com AIza...)"
+            android:importantForAutofill="no"
+            android:inputType="textPassword"
+            android:singleLine="true" />
+
+        <TextView
+            style="@style/Hint"
+            android:text="Modelo da IA (não precisa mudar):" />
+
+        <EditText
+            android:id="@+id/model"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:singleLine="true" />
+
+        <!-- 3. Tom -->
+        <TextView
+            style="@style/Section"
+            android:text="3. Tom padrão das respostas" />
+
+        <RadioGroup
+            android:id="@+id/toneGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <!-- 4. Estilo -->
+        <TextView
+            style="@style/Section"
+            android:text="4. Meu jeito de escrever" />
+
+        <TextView
+            style="@style/Hint"
+            android:text="Descreva como você fala. Ex.: &quot;Sou cristão, gosto de palavras bonitas, não uso gírias, uso poucos emojis, chamo as pessoas de querido(a).&quot;" />
+
+        <EditText
+            android:id="@+id/style"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:hint="Meu estilo..."
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textCapSentences"
+            android:minLines="3" />
+
+        <!-- 5. Contatos -->
+        <TextView
+            style="@style/Section"
+            android:text="5. Para quem preparar respostas" />
+
+        <Switch
+            android:id="@+id/autoSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingVertical="6dp"
+            android:text="Preparar resposta sozinho ao abrir a conversa" />
+
+        <Switch
+            android:id="@+id/allSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingVertical="6dp"
+            android:text="Todos os contatos" />
+
+        <TextView
+            style="@style/Hint"
+            android:text="Ou só estes (um nome por linha, como aparece no topo da conversa do WhatsApp):" />
+
+        <EditText
+            android:id="@+id/contacts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:hint="Maria&#10;Pastor João&#10;Grupo da Família"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textCapWords"
+            android:minLines="3" />
+
+        <TextView
+            style="@style/Hint"
+            android:text="Com qualquer contato você pode pedir uma resposta tocando no botão ✦ que aparece dentro da conversa." />
+
+        <!-- Salvar e testar -->
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Salvar" />
+
+        <Button
+            android:id="@+id/btnTest"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Testar a IA" />
+
+        <TextView
+            android:id="@+id/testResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="#FF2A1F45"
+            android:textIsSelectable="true"
+            android:textSize="15sp" />
+
+        <TextView
+            style="@style/Hint"
+            android:layout_marginTop="24dp"
+            android:text="Privacidade: o INTELECTUS só lê a conversa aberta no WhatsApp e envia as últimas mensagens dela para a IA do Google. Ele não lê outros apps e nunca envia mensagens sozinho." />
+    </LinearLayout>
+</ScrollView>

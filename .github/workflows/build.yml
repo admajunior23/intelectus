@@ -1,0 +1,47 @@
+name: Gerar APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Compilar o app
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Preparar o arquivo
+        run: cp app/build/outputs/apk/release/app-release.apk INTELECTUS.apk
+
+      - name: Guardar o APK (aba Actions)
+        uses: actions/upload-artifact@v4
+        with:
+          name: INTELECTUS-apk
+          path: INTELECTUS.apk
+
+      - name: Publicar para baixar no celular (aba Releases)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v${{ github.run_number }}" INTELECTUS.apk \
+            --title "INTELECTUS versão ${{ github.run_number }}" \
+            --notes "Abra esta página no celular e toque em INTELECTUS.apk para baixar." \
+            --target "${{ github.sha }}"

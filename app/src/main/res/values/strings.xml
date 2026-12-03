@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">INTELECTUS</string>
+    <string name="service_description">O INTELECTUS lê apenas as conversas abertas no WhatsApp para escrever uma sugestão de resposta no campo de mensagem. Ele ignora todos os outros aplicativos e nunca envia nada sozinho: quem toca em enviar é você.</string>
+</resources>
