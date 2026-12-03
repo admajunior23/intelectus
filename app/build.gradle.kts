@@ -11,8 +11,8 @@ android {
         applicationId = "com.intelectus.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     // Chave de assinatura fixa: assim cada nova versão instala por cima da anterior

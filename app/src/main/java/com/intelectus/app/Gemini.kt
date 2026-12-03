@@ -4,8 +4,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.URLEncoder
+import java.net.UnknownHostException
 
 data class ChatMessage(val text: String, val incoming: Boolean)
 
@@ -14,13 +16,49 @@ data class ChatSnapshot(val contact: String, val messages: List<ChatMessage>)
 /** Fala com a API gratuita do Google Gemini. Chamar sempre fora da thread principal. */
 object Gemini {
 
+    /** Erro devolvido pela API, com o código HTTP. */
+    private class ApiError(val code: Int, val apiMessage: String, message: String) : IOException(message)
+
+    /** Se o modelo escolhido estiver instável, tenta estes, na ordem. */
+    private val FALLBACK_MODELS = listOf("gemini-flash-lite-latest", "gemini-flash-latest")
+
     fun generateReply(prefs: Prefs, chat: ChatSnapshot, tone: Tone): String {
         val apiKey = prefs.apiKey
         if (apiKey.isBlank()) {
             throw IOException("Cole sua chave do Gemini no app INTELECTUS.")
         }
-        return call(apiKey, prefs.model, systemPrompt(prefs.style, tone), userPrompt(chat))
+        val system = systemPrompt(prefs.style, tone)
+        val user = userPrompt(chat)
+        val models = (listOf(prefs.model) + FALLBACK_MODELS).distinct()
+
+        var lastError: IOException? = null
+        for (model in models) {
+            try {
+                return callWithThinkingFallback(apiKey, model, system, user)
+            } catch (e: ApiError) {
+                lastError = e
+                // Chave errada ou recusada: não adianta tentar outro modelo.
+                if (e.code == 400 || e.code == 401 || e.code == 403) throw e
+            } catch (e: SocketTimeoutException) {
+                lastError = IOException("A IA demorou demais para responder. Tente de novo em instantes.")
+            } catch (e: UnknownHostException) {
+                throw IOException("Sem conexão com a internet.")
+            }
+        }
+        throw lastError ?: IOException("Não consegui falar com a IA.")
     }
+
+    /** Pede raciocínio "baixo" (mais rápido). Se o modelo não aceitar, tenta sem. */
+    private fun callWithThinkingFallback(apiKey: String, model: String, system: String, user: String): String =
+        try {
+            call(apiKey, model, system, user, lowThinking = true)
+        } catch (e: ApiError) {
+            if (e.code == 400 && e.apiMessage.contains("think", ignoreCase = true)) {
+                call(apiKey, model, system, user, lowThinking = false)
+            } else {
+                throw e
+            }
+        }
 
     private fun systemPrompt(style: String, tone: Tone): String {
         val styleText = style.trim().ifEmpty { "Não informado. Escreva de forma educada e simpática." }
@@ -53,9 +91,16 @@ object Gemini {
             "Escreva agora a minha próxima mensagem para $who."
     }
 
-    private fun call(apiKey: String, model: String, system: String, user: String): String {
+    private fun call(apiKey: String, model: String, system: String, user: String, lowThinking: Boolean): String {
         val safeModel = URLEncoder.encode(model.trim(), "UTF-8")
         val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$safeModel:generateContent")
+
+        val genConfig = JSONObject()
+            .put("temperature", 0.9)
+            .put("maxOutputTokens", 2048)
+        if (lowThinking) {
+            genConfig.put("thinkingConfig", JSONObject().put("thinkingLevel", "low"))
+        }
 
         val body = JSONObject()
             .put(
@@ -70,18 +115,13 @@ object Gemini {
                         .put("parts", JSONArray().put(JSONObject().put("text", user)))
                 )
             )
-            .put(
-                "generationConfig",
-                JSONObject()
-                    .put("temperature", 0.9)
-                    .put("maxOutputTokens", 2048)
-            )
+            .put("generationConfig", genConfig)
 
         val conn = url.openConnection() as HttpURLConnection
         try {
             conn.requestMethod = "POST"
             conn.connectTimeout = 15_000
-            conn.readTimeout = 45_000
+            conn.readTimeout = 40_000
             conn.doOutput = true
             conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             conn.setRequestProperty("x-goog-api-key", apiKey)
@@ -92,7 +132,12 @@ object Gemini {
             val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
 
             if (code !in 200..299) {
-                throw IOException(friendlyError(code, raw))
+                val apiMsg = try {
+                    JSONObject(raw).optJSONObject("error")?.optString("message").orEmpty()
+                } catch (e: Exception) {
+                    ""
+                }
+                throw ApiError(code, apiMsg, friendlyError(code, apiMsg))
             }
             return parseText(raw)
         } finally {
@@ -132,12 +177,7 @@ object Gemini {
         return t
     }
 
-    private fun friendlyError(code: Int, raw: String): String {
-        val apiMsg = try {
-            JSONObject(raw).optJSONObject("error")?.optString("message").orEmpty()
-        } catch (e: Exception) {
-            ""
-        }
+    private fun friendlyError(code: Int, apiMsg: String): String {
         val lower = apiMsg.lowercase()
         return when {
             code == 400 && (lower.contains("api key") || lower.contains("api_key")) ->

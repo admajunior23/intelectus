@@ -47,6 +47,6 @@ class Prefs(context: Context) {
     }
 
     companion object {
-        const val DEFAULT_MODEL = "gemini-flash-latest"
+        const val DEFAULT_MODEL = "gemini-flash-lite-latest"
     }
 }
